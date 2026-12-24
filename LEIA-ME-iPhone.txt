@@ -1,0 +1,25 @@
+Valor-E Release 11/2026 - versao para iPhone (app web instalavel / PWA)
+
+O iPhone so instala apps nativos (.ipa) com conta Apple Developer. Este pacote e um app web:
+depois de instalado, abre em tela cheia, com icone proprio, e funciona sem internet.
+
+PASSO 1 - Publicar (uma unica vez, em qualquer hospedagem HTTPS)
+Opcao gratuita: GitHub Pages
+ 1. Crie uma conta em github.com e um repositorio publico novo (ex.: valore).
+ 2. Em "Add file > Upload files", envie TODO o conteudo desta pasta (index.html, sw.js,
+    manifest.webmanifest, assets/ ...), mantendo a estrutura. Confirme em "Commit changes".
+ 3. Em Settings > Pages: Source = "Deploy from a branch", Branch = main, pasta "/ (root)". Salve.
+ 4. Aguarde 1-2 minutos. O endereco sera https://SEU-USUARIO.github.io/valore/
+    Atencao: o repositorio publico expoe os arquivos do aplicativo (nao ha dados de usuario neles).
+    Seus dados ficam apenas no aparelho.
+
+PASSO 2 - Instalar no iPhone
+ 1. Abra o endereco no Safari (precisa ser o Safari).
+ 2. Toque em Compartilhar (quadrado com seta) > "Adicionar a Tela de Inicio" > Adicionar.
+ 3. Abra pelo icone Valor-E. Na primeira abertura, com internet, o app guarda tudo para uso offline.
+
+PRIMEIRO USO
+ - Crie uma senha (minimo 10 caracteres) e guarde a chave de recuperacao: sem ela, a senha esquecida nao tem volta.
+ - Os dados ficam no armazenamento do aparelho, cifrados. Instalado na Tela de Inicio, o iOS os mantem.
+   Faca exportacoes periodicas (Exportar) como copia de seguranca; apagar o app ou os dados do site apaga a base.
+ - Para atualizar: publique a nova versao no mesmo endereco e abra o app com internet.

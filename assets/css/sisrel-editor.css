@@ -1,0 +1,35 @@
+/* Valor-E — estilos do editor rico (TipTap) */
+.sr-editor { position: relative; border: 1px solid var(--border, #d7ddd3); border-radius: 8px; background: #fff; font-size: 14px; }
+.sr-ed-barra { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: center; padding: 6px 8px; background: #f8faf8; border-bottom: 1px solid var(--border, #d7ddd3); border-radius: 8px 8px 0 0; position: sticky; top: 0; z-index: 5; }
+.sr-ed-grupo { display: inline-flex; gap: 1px; align-items: center; padding-right: 6px; margin-right: 2px; border-right: 1px solid #e2e7e0; }
+.sr-ed-grupo:last-child { border-right: 0; }
+.sr-ed-btn { border: 0; background: transparent; width: 28px; height: 28px; border-radius: 5px; color: #33403a; cursor: pointer; line-height: 1; padding: 0; }
+.sr-ed-btn:hover { background: #e6ede4; }
+.sr-ed-btn.ativo { background: #cfe3c4; color: #1d4d12; }
+.sr-ed-btn:disabled { opacity: .35; cursor: default; }
+.sr-ed-sel { height: 28px; border: 1px solid #d7ddd3; border-radius: 5px; background: #fff; font-size: 13px; padding: 0 4px; }
+.sr-ed-entrada { display: flex; gap: 6px; align-items: center; padding: 6px 8px; background: #fffbea; border-bottom: 1px solid #eadfa8; font-size: 13px; flex-wrap: wrap; }
+.sr-ed-entrada input { flex: 1; min-width: 200px; }
+.sr-ed-menu { position: absolute; z-index: 30; background: #fff; border: 1px solid #cdd5cb; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.15); padding: 4px; min-width: 190px; display: flex; flex-direction: column; }
+.sr-ed-menu-item { border: 0; background: transparent; text-align: left; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; }
+.sr-ed-menu-item:hover { background: #eef3ee; }
+.sr-ed-paleta { flex-direction: row; flex-wrap: wrap; gap: 4px; width: 188px; min-width: 0; padding: 8px; }
+.sr-ed-paleta .sr-ed-menu-item { width: 100%; text-align: center; border: 1px solid #e2e7e0; }
+.sr-ed-cor { width: 24px; height: 24px; border-radius: 4px; border: 1px solid #b9c4bd; cursor: pointer; padding: 0; }
+.sr-ed-area { padding: 8px 12px; }
+.sr-ed-conteudo { outline: none; color: var(--text, #25302b); }
+.sr-ed-conteudo p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--text-muted, #6b766f); float: left; height: 0; pointer-events: none; }
+.sr-ed-conteudo img.ProseMirror-selectednode, .sr-ed-conteudo .selectedCell { outline: 2px solid #7fb069; }
+.sr-ed-conteudo .selectedCell { background: #e7f2e0; }
+.sr-ed-conteudo ul[data-type="taskList"] li > label { user-select: none; }
+.sr-ed-conteudo table { table-layout: fixed; }
+.sr-editor-contador { font-size: 11px; color: var(--text-muted, #6b766f); padding: 2px 10px 4px; text-align: right; }
+.sr-editor-simples .sr-ed-btn { width: 26px; height: 26px; }
+.sr-editor-simples .sr-ed-barra { padding: 4px 6px; }
+.sr-finalidade-editor .sr-ed-conteudo { min-height: 240px; }
+/* Conteúdo rico salvo (relatório/PDF) */
+.sr-rich p { margin: 0 0 0.5em; }
+.sr-rich ul, .sr-rich ol { margin: 0.3em 0 0.3em 1.4em; }
+.sr-rich h1 { font-size: 1.5em; } .sr-rich h2 { font-size: 1.25em; } .sr-rich h3 { font-size: 1.1em; }
+.sr-rich table { border-collapse: collapse; width: 100%; }
+.sr-rich table td, .sr-rich table th { border: 1px solid #d7ddd3; padding: 4px 8px; }
