@@ -152,7 +152,7 @@
       if (pendente) laco(); else { var e = esperas; esperas = []; e.forEach(function (f) { f(); }); }
     }).catch(function (err) {
       gravando = false;
-      if (DB.erroGravar) DB.erroGravar(String(err && err.message || err));
+      if (DB.erroGravar) DB.erroGravar(w.MsgErro ? MsgErro.texto(err, 'Falha ao gravar os dados') : 'Falha ao gravar os dados');
     });
   }
   /** Instantâneo do banco no mesmo formato enviado ao aplicativo (cifrado, se a proteção por senha estiver ativa). A exportação é síncrona: o retorno reflete o estado do momento da chamada. */

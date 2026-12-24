@@ -112,7 +112,7 @@
       [].forEach.call((raiz || w.document).querySelectorAll('*'), function (el) {
         [].forEach.call(el.attributes, function (a) {
           if (a.name.indexOf('data-on-') !== 0) return;
-          try { executar(a.value, el, { preventDefault: function () { }, stopPropagation: function () { } }, true); } catch (e) { ruins.push(a.name + '=' + a.value + ' → ' + e.message); }
+          try { executar(a.value, el, { preventDefault: function () { }, stopPropagation: function () { } }, true); } catch (e) { ruins.push(a.name + '=' + a.value + ' → ' + MsgErro.texto(e)); }
         });
       });
       return ruins;

@@ -552,7 +552,7 @@
         var ex = DB.one('SELECT id FROM riscos WHERE nome = ? COLLATE NOCASE AND ambiente = ? COLLATE NOCASE ORDER BY id LIMIT 1', [String(d.nome || '').trim(), String(d.ambiente || '').trim()]);
         if (ex) { d.id = ex.id; at++; } else n++;
         E.riscoSalvar(d);
-      } catch (e) { erros.push((r.nome || '?') + ': ' + e.message); }
+      } catch (e) { erros.push((r.nome || '?') + ': ' + MsgErro.texto(e)); }
     });
     return { importados: n, atualizados: at, erros: erros };
   };

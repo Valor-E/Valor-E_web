@@ -186,7 +186,7 @@
         }
         default: return { ok: false, erro: 'Ação desconhecida' };
       }
-    } catch (e) { return { ok: false, erro: e.message || String(e) }; }
+    } catch (e) { return { ok: false, erro: MsgErro.texto(e) }; }
   };
   API.call = function (a, body) { return Promise.resolve(API.acao(a, body)); };
 })(window);

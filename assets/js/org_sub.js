@@ -213,6 +213,6 @@
   };
   Sub.salvarSuperior = function () {
     var a = ativa(), s = document.getElementById('orgSup'); if (!a || !s) return;
-    try { Sub.definirSuperior(a.id, s.value); Nav.ir(location.hash); } catch (e) { alert(e.message); }
+    try { Sub.definirSuperior(a.id, s.value); Nav.ir(location.hash); } catch (e) { alert(MsgErro.texto(e)); }
   };
 })(window);

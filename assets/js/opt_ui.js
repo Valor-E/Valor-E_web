@@ -1098,7 +1098,7 @@
         alert('Não foi possível gerar o slide: ' + (w.MsgErro ? MsgErro.texto(er) : (er && er.message) || er));
       }).then(function () { if (el) { el.disabled = false; el.innerHTML = t0; } });
     } catch (er) {
-      alert('Não foi possível gerar o slide: ' + (er && er.message || er));
+      alert('Não foi possível gerar o slide: ' + MsgErro.texto(er));
       if (el) { el.disabled = false; el.innerHTML = t0; }
     }
   };
@@ -1524,7 +1524,7 @@
         xml += '  <' + tb + '>\n';
         DB.rows('SELECT * FROM ' + DB.ident(tb)).forEach(function (r) { xml += '    <registro>\n' + Object.keys(r).map(function (k) { return '      <' + k + '>' + escXml(r[k]) + '</' + k + '>\n'; }).join('') + '    </registro>\n'; });
         xml += '  </' + tb + '>\n';
-      } catch (e) { xml += '  <!-- ' + tb + ': ' + escXml(e.message) + ' -->\n'; }
+      } catch (e) { xml += '  <!-- ' + tb + ': ' + escXml(MsgErro.texto(e)) + ' -->\n'; }
     });
     xml += '</valore>\n';
     var nome = 'optimus-export-' + new Date().toISOString().slice(0, 10) + '.xml', hb = w.__maprisHost;

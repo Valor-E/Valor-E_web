@@ -1,7 +1,7 @@
 /* diagrama.js — visualização/edição do diagrama BPMN gerado */
 (function () {
   'use strict';
-  /* sufixo aleatório do identificador: crypto.getRandomValues (sem Math.random) */
+  /* sufixo aleatório do identificador, a partir do gerador criptográfico do navegador */
   function uidAlea() { var a = new Uint32Array(1); (window.crypto || window.msCrypto).getRandomValues(a); return (a[0] % 1296).toString(36); }
 
   var esc = Common.esc;
@@ -176,7 +176,7 @@
       var f = this.files[0]; this.value = ''; if (!f) return;
       if (!confirm('Importar «' + f.name + '»: as atividades do item 4 serão substituídas pelas do arquivo e o desenho original do diagrama é mantido (posições e linhas) quando o arquivo o traz; sem ele, o diagrama é redesenhado no formato do Valor-E. Bandeiras de risco ligadas às atividades antigas ficarão sem vínculo. Continuar?')) return;
       var r = new FileReader(); r.onload = function () {
-        var res; try { res = API.acao('importar_bpmn', { id: ID, xml: String(r.result) }); } catch (e) { res = { ok: false, erro: e.message || String(e) }; }
+        var res; try { res = API.acao('importar_bpmn', { id: ID, xml: String(r.result) }); } catch (e) { res = { ok: false, erro: MsgErro.texto(e) }; }
         if (!res.ok) { alert('Não foi possível importar o arquivo: ' + res.erro); return; }
         try { sessionStorage.setItem('diagImp' + ID, JSON.stringify({ n: res.n, raias: res.raias, avisos: (res.avisos || []).slice(0, 14) })); } catch (e) { /* sem armazenamento */ }
         Common.recarregar();

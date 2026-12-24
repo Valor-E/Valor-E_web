@@ -81,7 +81,7 @@
         var av = (dados.avisos || []).concat(r.avisos || []);
         if (av.length) alert('Importado com avisos:\n- ' + av.slice(0, 12).join('\n- '));
         Nav.ir('#/folha?id=' + r.id);
-      }).catch(function (er) { alert('Não foi possível importar: ' + (er && er.message ? er.message : er)); }); });
+      }).catch(function (er) { alert('Não foi possível importar: ' + MsgErro.texto(er)); }); });
     });
   }
 

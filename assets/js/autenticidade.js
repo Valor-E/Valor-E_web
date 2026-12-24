@@ -54,7 +54,7 @@
         });
       });
     }).catch(function (e) {
-      A.estado = 'indisponivel'; A.motivo = 'Não foi possível ler o manifesto de assinatura neste ambiente (' + String(e && e.message || e).slice(0, 80) + ').'; return A;
+      A.estado = 'indisponivel'; A.motivo = 'Não foi possível ler o manifesto de assinatura neste ambiente (' + (window.MsgErro ? MsgErro.texto(e) : 'erro interno') + ').'; return A;
     }).then(function (r) { aviso(); try { if (w.SEC && SEC.audit && SEC.usuario) SEC.audit('autenticidade', A.estado + (A.falhas.length ? ' · ' + A.falhas.length + ' divergência(s)' : '')); } catch (e) {} return r; });
   };
   function aviso() {

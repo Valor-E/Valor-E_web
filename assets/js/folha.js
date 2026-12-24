@@ -367,7 +367,7 @@
     o.forEach(function (x, k) { x.ordem = k + 1; });
     A.sort(function (a, b) { return ordNum(a) - ordNum(b); });
     sel = u; marcar(); renderLista(); renderForm();
-    var e = $('#s7Lista [data-uid="' + u + '"]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+    var e = Array.prototype.filter.call(document.querySelectorAll('#s7Lista [data-uid]'), function (n) { return n.getAttribute('data-uid') === String(u); })[0]; if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
   }
   window.Folha.mover = mover;
   function renderLista() {
@@ -525,7 +525,7 @@
       fr.onload = function () {
         salvar(false).then(function () {
           var r;
-          try { r = API.acao('importar_bpmn', { id: D.id, xml: String(fr.result) }); } catch (e) { r = { ok: false, erro: e.message || String(e) }; }
+          try { r = API.acao('importar_bpmn', { id: D.id, xml: String(fr.result) }); } catch (e) { r = { ok: false, erro: MsgErro.texto(e) }; }
           if (!r.ok) { alert('Não foi possível importar: ' + r.erro); return; }
           sujo = false;
           if (r.avisos && r.avisos.length) alert('Diagrama importado: ' + r.n + ' elemento(s), ' + r.raias + ' raia(s).\n\nPontos de atenção:\n- ' + r.avisos.slice(0, 12).join('\n- ') + (r.avisos.length > 12 ? '\n… e mais ' + (r.avisos.length - 12) : ''));

@@ -3,7 +3,7 @@
   'use strict';
   var E = w.Mapris = {};
   // Ponte local: as mesmas "ações" da versão PHP, agora executadas direto no banco da janela.
-  function pronto(f) { return new Promise(function (res) { try { res(f()); } catch (e) { res({ ok: false, erro: e.message }); } }); }
+  function pronto(f) { return new Promise(function (res) { try { res(f()); } catch (e) { res({ ok: false, erro: MsgErro.texto(e) }); } }); }
   var ACOES = {
     salvar: function (b) { var id = w.E.riscoSalvar(b), r = w.E.riscoCarregar(id); return { ok: true, id: id, risco: r, alertas: w.E.alertasRisco(r) }; },
     revisar: function (b) { var res = w.E.revisaoRegistrar(parseInt(b.id, 10), String(b.parecer || ''), String(b.autor || '')), r = w.E.riscoCarregar(parseInt(b.id, 10)); return { ok: true, ultima_revisao: res.ultima_revisao, proxima_revisao: res.proxima_revisao, revisoes: r.revisoes, alertas: w.E.alertasRisco(r) }; },
