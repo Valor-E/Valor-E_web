@@ -1,2 +1,0 @@
-{"name":"Valor-E","short_name":"Valor-E","lang":"pt-BR","start_url":"./index.html","scope":"./","display":"standalone","orientation":"any","background_color":"#ffffff","theme_color":"#0b2447",
-"icons":[{"src":"assets/pwa-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/pwa-512.png","sizes":"512x512","type":"image/png"},{"src":"assets/pwa-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
