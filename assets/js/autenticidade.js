@@ -47,7 +47,7 @@
             if (hex(d2) === man.arquivos[nome]) A.ok++; else A.falhas.push({ arquivo: nome, motivo: 'conteúdo alterado' });
           }, function () { A.ilegiveis.push(nome); });
         }).then(function () {
-          if (A.falhas.length) { A.estado = 'adulterado'; A.motivo = A.falhas.length + ' arquivo(s) não conferem com o manifesto assinado.'; }
+          if (A.falhas.length) { A.estado = 'adulterado'; A.motivo = A.falhas.length + ' arquivo(s) não conferem com o manifesto assinado: ' + A.falhas.slice(0, 4).map(function (f) { return f.arquivo; }).join(', ') + (A.falhas.length > 4 ? '…' : '') + '. Se o app foi publicado por partes, envie todos os arquivos da mesma versão e recarregue.'; }
           else if (A.ilegiveis.length) { A.estado = 'parcial'; A.motivo = 'A assinatura do manifesto é válida, mas este ambiente não permitiu reler ' + A.ilegiveis.length + ' de ' + A.total + ' arquivos para conferir um a um.'; }
           else A.estado = 'ok';
           return A;

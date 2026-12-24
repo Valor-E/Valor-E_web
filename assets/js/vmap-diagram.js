@@ -768,6 +768,7 @@
     var FLAG_SVG = '<svg width="30" height="36" viewBox="0 0 30 36" xmlns="http://www.w3.org/2000/svg"><line x1="4" y1="3" x2="4" y2="32" stroke="#7a1010" stroke-width="2.6" stroke-linecap="round"/><path d="M5,4 C11,0 16,7 25,4 L25,18 C16,21 11,14 5,18 Z" fill="#dc3545" stroke="#8b0000" stroke-width="1.4" stroke-linejoin="round"/><circle cx="4" cy="32" r="2.4" fill="#7a1010"/></svg>';
     Diagram.prototype._ligarFerramentaRisco = function (entry) {
         var self = this;
+        entry.style.touchAction = 'none';   // toque: sem isto o navegador assume a rolagem e cancela o arraste da bandeira
         entry.addEventListener('pointerdown', function (ev) {
             if (ev.button) return; ev.preventDefault(); ev.stopPropagation();
             if (self._flagArr) { self._flagCancelar(); return; }
@@ -2193,6 +2194,49 @@
                 }
             }
         }, { passive: false });
+
+        // Toque (celular/tablet): converte o dedo em eventos de mouse (selecionar, arrastar, mover formas, inserir),
+        // e o toque longo (0,55 s) abre o menu do botão direito, que é por onde se inserem os elementos no mapeamento.
+        (function ligarToque() {
+            var svg = self.svg, tp = null;
+            svg.style.touchAction = 'none';
+            function me(tipo, x, y, alvo, botoes) {
+                var e = new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0, buttons: botoes });
+                (alvo || document).dispatchEvent(e);
+            }
+            svg.addEventListener('pointerdown', function (ev) {
+                if (ev.pointerType !== 'touch' || !ev.isPrimary) return;
+                ev.preventDefault();
+                var alvo = ev.target;
+                tp = { x: ev.clientX, y: ev.clientY, alvo: alvo, mov: false, lp: false, t: null };
+                me('mousedown', ev.clientX, ev.clientY, alvo, 1);
+                tp.t = setTimeout(function () {
+                    if (!tp || tp.mov) return;
+                    tp.lp = true; tp.t = null;
+                    var alvo = document.elementFromPoint(tp.x, tp.y);   // o elemento tocado pode ter sido recriado ao ser selecionado
+                    if (!alvo || !svg.contains(alvo)) alvo = svg;
+                    tp.alvo = alvo;
+                    me('mouseup', tp.x, tp.y, alvo, 0);
+                    alvo = document.elementFromPoint(tp.x, tp.y);       // o mouseup também pode redesenhar o elemento
+                    if (!alvo || !svg.contains(alvo)) alvo = svg;
+                    alvo.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window, clientX: tp.x, clientY: tp.y, button: 2 }));
+                    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+                }, 550);
+            });
+            document.addEventListener('pointermove', function (ev) {
+                if (!tp || ev.pointerType !== 'touch' || !ev.isPrimary || tp.lp) return;
+                if (!tp.mov && Math.abs(ev.clientX - tp.x) + Math.abs(ev.clientY - tp.y) > 10) { tp.mov = true; if (tp.t) { clearTimeout(tp.t); tp.t = null; } }
+                if (tp.mov) me('mousemove', ev.clientX, ev.clientY, document, 1);
+            });
+            function fim(ev) {
+                if (!tp || ev.pointerType !== 'touch' || !ev.isPrimary) return;
+                if (tp.t) clearTimeout(tp.t);
+                if (!tp.lp) me('mouseup', ev.clientX, ev.clientY, document.elementFromPoint(ev.clientX, ev.clientY) || document, 0);
+                tp = null;
+            }
+            document.addEventListener('pointerup', fim);
+            document.addEventListener('pointercancel', fim);
+        })();
 
         this.svg.addEventListener('contextmenu', function (ev) {
             ev.preventDefault();

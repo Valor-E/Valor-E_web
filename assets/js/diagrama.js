@@ -1,6 +1,9 @@
 /* diagrama.js — visualização/edição do diagrama BPMN gerado */
 (function () {
   'use strict';
+  /* sufixo aleatório do identificador: crypto.getRandomValues (sem Math.random) */
+  function uidAlea() { var a = new Uint32Array(1); (window.crypto || window.msCrypto).getRandomValues(a); return (a[0] % 1296).toString(36); }
+
   var esc = Common.esc;
   Common.pagina('diagrama', function () {
     var ID = Common.id(), p = API.buscar(ID);
@@ -335,7 +338,7 @@
       var refRow = d.ativ.filter(function (x) { return x.uid === uid; })[0];
       var ord = API.renumerar(d.ativ), k = ord.map(function (r) { return r.uid; }).indexOf(uid), pos;
       if (uid === 'auto_ini') pos = 0; else if (uid === 'auto_fim') pos = ord.length; else pos = k < 0 ? ord.length : (depois ? k + 1 : k);
-      var nv = { uid: 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), tipo: tipo, ordem: 0, entrada: '', atividade: BPMN_ROTULO[tipo] || 'Nova atividade', descricao: '', saida: '', responsavel: (ord[Math.max(0, Math.min(ord.length - 1, k < 0 ? 0 : k))] || {}).responsavel || '', seq: {}, anexos: [] };
+      var nv = { uid: 'u' + Date.now().toString(36) + uidAlea(), tipo: tipo, ordem: 0, entrada: '', atividade: BPMN_ROTULO[tipo] || 'Nova atividade', descricao: '', saida: '', responsavel: (ord[Math.max(0, Math.min(ord.length - 1, k < 0 ? 0 : k))] || {}).responsavel || '', seq: {}, anexos: [] };
       if (refRow && refRow.ramo) {   // a tarefa inserida continua no mesmo ramo (SIM/NÃO) — nunca cruza com o outro
         nv.ramo = { gw: refRow.ramo.gw, lado: refRow.ramo.lado };
         if (!depois) ord.forEach(function (g) { ['sim', 'nao'].forEach(function (l) { if (g.seq && g.seq[l] && g.seq[l].alvo === uid) g.seq[l].alvo = nv.uid; }); });
@@ -363,7 +366,7 @@
       var d = dadosFolha(); if (!d) return; var gw = d.ativ.filter(function (x) { return x.uid === uid; })[0]; if (!gw) return;
       var ord = API.renumerar(d.ativ), k = ord.indexOf(gw);
       ord.forEach(function (x, i) { if (x.ramo && x.ramo.gw === uid && i > k) k = i; });
-      var nv = { uid: 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), tipo: 'bpmn:Task', ordem: 0, entrada: '', atividade: 'Nova atividade', descricao: '', saida: '', responsavel: gw.responsavel || '', seq: {}, anexos: [], ramo: { gw: uid, lado: lado } };
+      var nv = { uid: 'u' + Date.now().toString(36) + uidAlea(), tipo: 'bpmn:Task', ordem: 0, entrada: '', atividade: 'Nova atividade', descricao: '', saida: '', responsavel: gw.responsavel || '', seq: {}, anexos: [], ramo: { gw: uid, lado: lado } };
       ord.splice(k + 1, 0, nv); ord.forEach(function (x, i) { x.ordem = i + 1; });
       if (!gw.seq || typeof gw.seq !== 'object') gw.seq = {};
       if (!gw.seq.modo) gw.seq.modo = 'divergente';
@@ -380,7 +383,7 @@
       var evt = gw.tipo === 'bpmn:EventBasedGateway', tipo = evt ? 'bpmn:MessageEvent' : 'bpmn:Task';
       var ord = API.renumerar(d.ativ), k = ord.indexOf(gw), rs = ramosGw(gw);
       rs.forEach(function (rm) { var j = ord.map(function (x) { return x.uid; }).indexOf(rm.alvo); if (j > k) k = j; });
-      var nv = { uid: 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), tipo: tipo, ordem: 0, entrada: '', atividade: BPMN_ROTULO[tipo] || 'Nova atividade', descricao: '', saida: '', responsavel: gw.responsavel || '', seq: {}, anexos: [] };
+      var nv = { uid: 'u' + Date.now().toString(36) + uidAlea(), tipo: tipo, ordem: 0, entrada: '', atividade: BPMN_ROTULO[tipo] || 'Nova atividade', descricao: '', saida: '', responsavel: gw.responsavel || '', seq: {}, anexos: [] };
       ord.splice(k + 1, 0, nv); ord.forEach(function (x, i) { x.ordem = i + 1; });
       gw.seq.modo = 'divergente'; rs.push({ alvo: nv.uid, rotulo: '', via: 'fluxo', nome: '' });
       aplicarItem7(d, ord, 'Ramo adicionado ao gateway ✓');
