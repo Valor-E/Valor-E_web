@@ -1,0 +1,49 @@
+/* Celular e tablet estreito: barra superior em duas linhas (menu rolável), páginas sem estouro horizontal. */
+@media (max-width:820px){
+  html,body{max-width:100%}body{overflow-x:clip}
+  .topbar{flex-wrap:wrap;padding:6px 10px;gap:4px 8px}
+  .topbar .marca{order:1;flex:1 1 auto;min-width:0}
+  .topbar .marca .marca-txt small{display:none}
+  .topbar .marca .marca-txt{font-size:16px}
+  .topbar .marca svg{height:26px;width:26px}
+  .topbar>.d-flex{display:none!important}
+  .topbar .dropdown{order:2;margin-left:auto}
+  .nav-app{order:3;flex:0 0 100%;margin:0;padding-bottom:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav-app::-webkit-scrollbar{display:none}
+  .nav-app a{padding:9px 12px;font-size:14px;flex:0 0 auto}
+  .nav-app a i.bi{display:inline-block}
+  .pagina{padding:0 12px;margin:12px 0 40px}
+  .pagina h1,.pagina .h3,.pagina h2{font-size:1.25rem}
+  .pagina table{max-width:100%}
+  .pagina .tab-wrap,.pagina .table-responsive,.pagina .tabela{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .modal-dialog{margin:8px}
+  .btn,.form-control,.form-select{min-height:40px}
+  input,select,textarea{font-size:16px!important} /* evita o zoom automático do iPhone ao tocar */
+}
+@media (max-width:820px){
+  .pagina .d-flex{flex-wrap:wrap}
+  .pagina .d-flex>.form-select,.pagina .d-flex .form-select-sm{max-width:100%;min-width:0}
+  .pagina .d-flex.me-3,.pagina .dropdown.me-3{margin-right:0!important}
+  .pagina .ms-auto{margin-left:0!important}
+}
+@media (max-width:820px){
+  .pn-grid{justify-content:stretch;margin:0}
+  .pn-grid>.pn-card{flex:1 1 calc(50% - 14px);width:auto;min-width:140px;margin:7px;padding:12px 10px}
+  .pn-v{font-size:26px}
+}
+@media (max-width:820px){body{padding-bottom:60px}}
+/* Folha de dados e editor de diagrama no celular */
+@media (max-width:820px){
+  .folha-wrap{flex-direction:column;align-items:stretch}
+  .folha-host .ftopbar{position:static;flex-wrap:wrap;padding:8px 12px;gap:8px}
+  .folha-host .ftopbar .titulo{flex:1 1 100%}
+  .folha-host .ftopbar .btn{padding:6px 9px;font-size:12px}
+  .folha-host .nav-secoes{width:100%;flex:0 0 auto;position:sticky;top:0;z-index:30;height:auto;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0;border-right:0;border-bottom:1px solid var(--borda);scrollbar-width:none}
+  .folha-host .nav-secoes a{flex:0 0 auto;white-space:nowrap;padding:10px 14px;border-left:0;border-bottom:3px solid transparent}
+  .folha-host .nav-secoes a.ativo{border-left-color:transparent;border-bottom-color:var(--verde)}
+  .folha-host .folha-main{padding:12px 10px 80px;width:100%}
+  .folha-host .secao .corpo{padding:12px 10px;overflow-x:auto}
+  .folha-host .pagina{padding:0 10px}
+  .folha-host .secao .row>[class*="col-"]{flex:0 0 100%;max-width:100%;width:100%}
+  .folha-host #bpmn-canvas{min-height:70vh;touch-action:none}
+}
