@@ -2,10 +2,10 @@
  "v": 1,
  "aplicativo": "Valor-E",
  "versao": "2026.11",
- "gerado_em": "2026-12-24T06:05:34.465Z",
+ "gerado_em": "2026-12-24T07:11:07.747Z",
  "algoritmo": "SHA-256 / ECDSA P-256",
  "impressao_chave": "F9D0-F27F-8554-A0C6-C231-EA3E-E58B-4619",
- "total": 95,
+ "total": 96,
  "arquivos": {
   "HOST-SECURITY-CHECKLIST.md": "691c3661f7283f6acdb2d63fd0c50790b6e880f3cf05bc83b1836ab1e361d309",
   "LEIA-ME-iPhone.txt": "8ec0412c9261ce585fc9da5a77ce3e0807a9521c66e64e83fbe43b3139078263",
@@ -19,6 +19,7 @@
   "assets/css/fonts/bootstrap-icons.woff": "d46de794b5eed876ff845af91350c33127f7519e10c3011e73ff65dce92ca979",
   "assets/css/fonts/bootstrap-icons.woff2": "eba8243051339456fed8f7767ae87a2b37199b83c21a6ea76c18254fa4959f66",
   "assets/css/identidade.css": "f5173f10c768d2cd47cab25c1d48262df8b81c69460b6e224995452fa308c6e6",
+  "assets/css/mobile.css": "015c41a74b193329dd586b55464a8214d5f45feefe3d166fec72e0aebca0546a",
   "assets/css/sisrel-editor.css": "566d617394eeca41534d7dfa99d31194679ac300d5b5b45968809d338949d67f",
   "assets/css/valor.css": "3f748fc3d6fd15070ec8903a2bf0aed529a25b6d110cd1fdf15c3179febb4a34",
   "assets/favicon.ico": "476363f494d6adb517d72db6facce0e604a3d8374241ec668b6444a92e818276",
@@ -100,7 +101,7 @@
   "assets/pwa-512.png": "ce5d8fb4df9ea99641772274dec192dc5a96633274fac0dc37b21ffe7d397f5b",
   "assets/sbom.json": "a30599baa2000fd64d3ee8617709959e9a061d2fa1bf84feb27ab43b75848e6c",
   "favicon.png": "aa25ecf2cd1559fd5cf322c58f5cfb3dc8a7b33ef82674f757d5a5b91a257d02",
-  "index.html": "9da1116ec7a2dcb6f0e6502f129db6b5d900c8aa89fd83b53b88bcf3a6427d1a",
+  "index.html": "ac939293d79003cfed423cf60bca50dbbe08b1e1df9e7e3c57189f0c2bc8b4d3",
   "manifest.webmanifest": "8a85406d44eaa59070cb8ce58eef3a77d4136906601b68adc08acd7f9d5ba6f1"
  }
 }
