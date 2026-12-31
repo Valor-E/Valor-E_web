@@ -1,3 +1,0 @@
-/* Chave pública de autenticidade do Valor-E (ECDSA P-256). Não contém segredo. */
-window.VALORE_CHAVE_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE64lZS2oRdbY12FJT52UaSBZqdT+iAbTGhWXWUv11UnbX5j7eRTG72svYf4mOEld6YmxqRy0YdIwdagGEU7NLOQ==';
-window.VALORE_CHAVE_IMPRESSAO = 'F9D0-F27F-8554-A0C6-C231-EA3E-E58B-4619';
