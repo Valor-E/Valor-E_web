@@ -53,7 +53,7 @@
     window.MAPRIS_SELO = s;
     return '<div class="topbar no-print"><a class="marca" href="#/">' + logoSvg() + ' <span class="marca-txt"><span class="nm">Valor<b class="e">-E</b></span><small title="' + APP_SLOGAN + '">' + APP_SLOGAN + '</small></span></a><nav class="nav-app">' +
       a('painel', '#/', 'bi-house-door', 'Painel') +
-      a('identidade', '#/identidade', 'bi-buildings', 'Organização') + a('cva', '#/cva', 'bi-bezier2', 'CVA') + a('processos', '#/processos', 'bi-diagram-3', 'Processos') + a('mapa', '#/estrategia', 'bi-diagram-2', 'Planejamento Estratégico') + 
+      a('identidade', '#/identidade', 'bi-buildings', 'Organização') + a('processos', '#/processos-org', 'bi-diagram-3', 'Processos organizacionais') + a('mapa', '#/estrategia-cenario', 'bi-diagram-2', 'Planejamento Estratégico') + 
       a('valor', '#/valor', 'bi-bullseye', 'Valor Estratégico') +
       '' +
       '</nav><div class="d-flex align-items-center gap-2 ms-auto me-2">' + '' + '</div><div class="dropdown"><button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport"><i class="bi bi-gear"></i> Mais</button><ul class="dropdown-menu dropdown-menu-end">' +

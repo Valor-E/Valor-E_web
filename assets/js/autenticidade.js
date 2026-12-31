@@ -47,14 +47,14 @@
             if (hex(d2) === man.arquivos[nome]) A.ok++; else A.falhas.push({ arquivo: nome, motivo: 'conteúdo alterado' });
           }, function () { A.ilegiveis.push(nome); });
         }).then(function () {
-          if (A.falhas.length) { A.estado = 'adulterado'; A.motivo = A.falhas.length + ' arquivo(s) não conferem com o manifesto assinado: ' + A.falhas.slice(0, 4).map(function (f) { return f.arquivo; }).join(', ') + (A.falhas.length > 4 ? '…' : '') + '. Se o app foi publicado por partes, envie todos os arquivos da mesma versão e recarregue.'; }
+          if (A.falhas.length) { A.estado = 'adulterado'; A.motivo = A.falhas.length + ' arquivo(s) não conferem com o manifesto assinado.'; }
           else if (A.ilegiveis.length) { A.estado = 'parcial'; A.motivo = 'A assinatura do manifesto é válida, mas este ambiente não permitiu reler ' + A.ilegiveis.length + ' de ' + A.total + ' arquivos para conferir um a um.'; }
           else A.estado = 'ok';
           return A;
         });
       });
     }).catch(function (e) {
-      A.estado = 'indisponivel'; A.motivo = 'Não foi possível ler o manifesto de assinatura neste ambiente (' + (window.MsgErro ? MsgErro.texto(e) : 'erro interno') + ').'; return A;
+      A.estado = 'indisponivel'; A.motivo = 'Não foi possível ler o manifesto de assinatura neste ambiente (' + String(e && e.message || e).slice(0, 80) + ').'; return A;
     }).then(function (r) { aviso(); try { if (w.SEC && SEC.audit && SEC.usuario) SEC.audit('autenticidade', A.estado + (A.falhas.length ? ' · ' + A.falhas.length + ' divergência(s)' : '')); } catch (e) {} return r; });
   };
   function aviso() {

@@ -14,9 +14,9 @@
     var niv = P.niveis || {}, ext = (niv['Extremo'] || 0) + (niv['Alto'] || 0);
     var o = '<div class="pagina"><div class="d-flex align-items-center mb-3"><h1 class="h4 mb-0 me-auto">Painel de gestão organizacional</h1>' + (w.Org ? Org.seletor() : '') + (w.Exportar ? Exportar.botoes() : '') + '<span class="text-muted small ms-3">' + E.dataBr(E.hoje()) + '</span></div><div class="pn-grid">' +
       card('bi-buildings', 'Organização', h((w.Org && Org.ativa() && Org.ativa().codigo) || '—'), h((w.Org && Org.ativa() && Org.ativa().nome) || 'Cadastre a organização'), '#/identidade', '#0a6fc2') +
-      card('bi-bezier2', 'Cadeia de valor', C ? C.macros : 0, C ? h(C.ciclo) + ' — ' + h(C.validade) : 'Cadastre o ciclo da CVA', '#/cva', '#0ea5c6') +
-      card('bi-diagram-3', 'Processos', nProc, nMacro + ' macroprocesso(s) na CVA', '#/processos', '#0a6fc2') +
-      card('bi-diagram-2', 'Planejamento Estratégico', (w.Mapa && w.Mapa.resumo()) ? w.Mapa.resumo().objetivos : 0, (w.Mapa && w.Mapa.resumo()) ? h(w.Mapa.resumo().nome) : 'Crie o planejamento estratégico (BSC)', '#/estrategia', '#1d4f91') +
+      card('bi-diagram-3', 'Processos organizacionais', (C ? C.macros : 0) + nProc, (C ? h(C.ciclo) + ' · ' : '') + nMacro + ' macro(s) · ' + nProc + ' processo(s)', '#/processos-org', '#0a6fc2') +
+      
+      card('bi-diagram-2', 'Planejamento Estratégico', (w.Mapa && w.Mapa.resumo()) ? w.Mapa.resumo().objetivos : 0, (w.Mapa && w.Mapa.resumo()) ? h(w.Mapa.resumo().nome) : 'Crie o planejamento estratégico (BSC)', '#/estrategia-cenario', '#1d4f91') +
       card('bi-kanban', 'Iniciativas', nIni, nIndIni + ' processo(s) impactado(s)', '#/estrategia-tabela', '#0f766e') +
       card('bi-bullseye', 'Valor Estratégico', V.icv == null ? '—' : (V.icv * 100).toFixed(1).replace('.', ',') + '%', V.objetivos + ' objetivo(s) · ' + V.capacidades + ' capacidade(s) · ' + nDim + ' dimensão(ões)' + (V.criticos ? ' · ' + V.criticos + ' objetivo(s) crítico(s)' : '') + (V.atencao ? ' · ' + V.atencao + ' em atenção' : ''), '#/valor', V.criticos ? '#c62828' : (V.atencao ? '#e8b800' : '#10b981')) +
       '</div>';

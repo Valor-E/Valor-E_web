@@ -81,7 +81,7 @@
         var av = (dados.avisos || []).concat(r.avisos || []);
         if (av.length) alert('Importado com avisos:\n- ' + av.slice(0, 12).join('\n- '));
         Nav.ir('#/folha?id=' + r.id);
-      }).catch(function (er) { alert('Não foi possível importar: ' + MsgErro.texto(er)); }); });
+      }).catch(function (er) { alert('Não foi possível importar: ' + (er && er.message ? er.message : er)); }); });
     });
   }
 
@@ -224,8 +224,38 @@
       Nav.ir('#/processos');
     }
   };
+  w.ProcessosHtml = html; w.ProcessosApos = apos;
   Modulos.registrar('/processo-form', { ativo: 'processos', titulo: 'Cadastro de processo', html: formulario });
   Modulos.registrar('/processos', { ativo: 'processos', titulo: 'Processos', html: html, apos: apos });
   Modulos.registrar('/processos-arvore', { ativo: 'processos', titulo: 'Árvore de gestão — Processos', html: htmlArvore });
   Modulos.registrar('/processos-relatorio', { ativo: 'processos', titulo: 'Árvore de gestão — Processos', html: htmlArvore });   // rota antiga (relatório preliminar) agora abre a árvore
+
+  function htmlOrg(q) {
+    q = q || {};
+    var aba = (q.aba === 'cva') ? 'cva' : 'processos';
+    var tabs = '<ul class="nav nav-tabs no-print mb-3" id="poTabs">' +
+      '<li class="nav-item"><a class="nav-link' + (aba === 'cva' ? ' active' : '') + '" href="#/processos-org?aba=cva"><i class="bi bi-bezier2"></i> CVA</a></li>' +
+      '<li class="nav-item"><a class="nav-link' + (aba === 'processos' ? ' active' : '') + '" href="#/processos-org?aba=processos"><i class="bi bi-diagram-3"></i> Processos</a></li>' +
+      '</ul>';
+    var corpo = '';
+    if (aba === 'cva') {
+      corpo = (w.CvaHtml ? w.CvaHtml(q) : '<div class="vazio">CVA indisponível.</div>');
+      // remove the outer pagina header duplication if present - keep simple
+    } else {
+      corpo = html(q);
+    }
+    // If corpo already has pagina class, inject tabs after first h1/toolbar
+    if (corpo.indexOf('class="pagina') >= 0 || corpo.indexOf("class='pagina") >= 0) {
+      // insert tabs after opening pagina div
+      corpo = corpo.replace(/(<div class="pagina[^"]*">)/, '$1' + tabs);
+      return corpo;
+    }
+    return '<div class="pagina">' + tabs + corpo + '</div>';
+  }
+  function aposOrg(q) {
+    q = q || {};
+    if ((q.aba || 'processos') !== 'cva' && typeof apos === 'function') apos();
+  }
+  Modulos.registrar('/processos-org', { ativo: 'processos', titulo: 'Processos organizacionais', html: htmlOrg, apos: aposOrg });
+
 })(window);

@@ -464,5 +464,6 @@
     }
     return o + '</div>';
   }
-  Modulos.registrar('/cva', { ativo: 'cva', titulo: 'CVA — Cadeia de Valor', html: html });
+  w.CvaHtml = html;
+  Modulos.registrar('/cva', { ativo: 'processos', titulo: 'CVA — Cadeia de Valor', html: html });
 })(window);

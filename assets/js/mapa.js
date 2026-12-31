@@ -89,6 +89,26 @@
     DB.db.run("CREATE INDEX IF NOT EXISTS idx_est_oe ON estrategias_oe(objetivo_id)");
     try { var ca = DB.all('PRAGMA table_info(acoes_estrategicas)').map(function (c) { return c.name; }); if (ca.indexOf('estrategia_id') < 0) DB.db.run('ALTER TABLE acoes_estrategicas ADD COLUMN estrategia_id INTEGER'); if (ca.indexOf('periodo') < 0) DB.db.run("ALTER TABLE acoes_estrategicas ADD COLUMN periodo TEXT DEFAULT ''"); } catch (e) {}
   });
+  DB.migracao('mapa-004-cenario-swot', function () {
+    DB.db.run("CREATE TABLE IF NOT EXISTS me_swot (id INTEGER PRIMARY KEY AUTOINCREMENT, mapa_id INTEGER NOT NULL, ciclo_id INTEGER NOT NULL DEFAULT 0, quadrante TEXT NOT NULL, texto TEXT DEFAULT '', ordem INTEGER DEFAULT 0)");
+    DB.db.run("CREATE INDEX IF NOT EXISTS idx_me_swot_mapa ON me_swot(mapa_id)");
+    DB.db.run("CREATE INDEX IF NOT EXISTS idx_me_swot_ciclo ON me_swot(ciclo_id)");
+  });
+  DB.migracao('mapa-006-cenario-ciclo', function () {
+    try {
+      var cs = DB.all('PRAGMA table_info(me_swot)').map(function (c) { return c.name; });
+      if (cs.indexOf('ciclo_id') < 0) DB.db.run('ALTER TABLE me_swot ADD COLUMN ciclo_id INTEGER NOT NULL DEFAULT 0');
+    } catch (e) {}
+    try {
+      var cc = DB.all('PRAGMA table_info(ciclos_estrategicos)').map(function (c) { return c.name; });
+      if (cc.indexOf('missao') < 0) DB.db.run("ALTER TABLE ciclos_estrategicos ADD COLUMN missao TEXT DEFAULT ''");
+      if (cc.indexOf('visao') < 0) DB.db.run("ALTER TABLE ciclos_estrategicos ADD COLUMN visao TEXT DEFAULT ''");
+    } catch (e2) {}
+  });
+  DB.migracao('mapa-005-sem-estrategia', function () {
+    try { DB.db.run('UPDATE acoes_estrategicas SET estrategia_id = NULL WHERE estrategia_id IS NOT NULL'); } catch (e) {}
+  });
+
 
   // ---------- dados ----------
   function mapas() { return DB.all('SELECT * FROM me_mapas ORDER BY id'); }
@@ -362,13 +382,13 @@
     var D = dadosTabela(m), nO = 0, nE = 0, nA = 0, nI = 0, nP = 0;
     D.forEach(function (g) { g.objetivos.forEach(function (o) { nO++; o.grupos.forEach(function (gr) { if (gr.est) nE++; gr.blocos.forEach(function (b) { if (b.acao) nA++; b.linhas.forEach(function (l) { if (l.ini) nI++; nP += l.projs.length; }); }); }); }); });
     var o = '<div class="pagina cva-host">' + (window.RelCfg ? '<div class="rc-so-print">' + RelCfg.cabecalhoHtml() + '</div>' : '') + '<div class="d-flex flex-wrap align-items-center mb-2 no-print"><h1 class="h4 mb-0 me-auto"><i class="bi bi-table"></i> Desdobramento estratégico</h1>' +
-      '<a class="btn btn-outline-secondary btn-sm" style="margin-right:6px" href="#/estrategia?mapa=' + m.id + '"><i class="bi bi-arrow-left"></i> Voltar ao mapa</a>' +
       '<button class="btn btn-sm btn-outline-danger" style="margin-right:6px" data-on-click="Mapa.tabelaPdf(' + m.id + ')"><i class="bi bi-filetype-pdf"></i> PDF</button>' +
       '<button class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.imprimir()"><i class="bi bi-printer"></i> Imprimir</button></div>' +
-      '<div class="cartao"><h2><span class="me-auto"><i class="bi bi-diagram-2"></i> ' + h(m.nome) + '</span><span class="small fw-normal text-muted">' + nO + ' objetivo(s) · ' + nE + ' estratégia(s) · ' + nA + ' ação(ões) · ' + nI + ' iniciativa(s) · ' + nP + ' processo(s) impactado(s)</span></h2><div class="corpo">' +
+      abasPlanejamento(m.id, 'desdob') +
+      '<div class="cartao"><h2><span class="me-auto"><i class="bi bi-diagram-2"></i> ' + h(m.nome) + '</span><span class="small fw-normal text-muted">' + nO + ' objetivo(s) · ' +  + nA + ' ação(ões) · ' + nI + ' iniciativa(s) · ' + nP + ' processo(s) impactado(s)</span></h2><div class="corpo">' +
       '<ul class="nav nav-tabs no-print mb-3" id="peTabs"><li class="nav-item"><a class="nav-link active" href="#pe-desdob" data-bs-toggle="tab">Desdobramento</a></li><li class="nav-item"><a class="nav-link" href="#pe-ciclos" data-bs-toggle="tab">Ciclos e metas</a></li><li class="nav-item"><a class="nav-link" href="#pe-caps" data-bs-toggle="tab">Capacidades</a></li></ul>' +
       '<div class="tab-content"><div class="tab-pane fade show active" id="pe-desdob">' +
-      '<p class="ajuda no-print">Desdobramento: <b>OE → estratégia → ação → iniciativa → processos impactados</b>. Clique no card de um objetivo para abrir a tabela dele e use <b>+</b> em cada coluna. Cada iniciativa estratégica pode impactar um ou mais <b>processos</b> da organização; só os indicadores dos <b>processos impactados</b> podem compor as dimensões do Valor Estratégico.</p>' +
+      '<p class="ajuda no-print">Desdobramento: <b>OE → ação → iniciativa → processos impactados</b>. Clique no card de um objetivo para abrir a tabela dele e use <b>+</b> em cada coluna. Cada iniciativa estratégica pode impactar um ou mais <b>processos</b> da organização; só os indicadores dos <b>processos impactados</b> podem compor as dimensões do Valor Estratégico.</p>' +
       '<div class="ag-leg mb-2 no-print"><span style="margin-right:6px"><b>Situação:</b></span>' + ['ok', 'atencao', 'critico', 'nd'].map(function (k) { return selo(SIT[k][2], SIT[k]); }).join('') + '</div>';
     if (!nO) return o + '<div class="vazio">O mapa ainda não tem objetivos estratégicos.</div></div></div></div>';
     var ORD_SIT = { critico: 3, atencao: 2, ok: 1, nd: 0 };
@@ -391,7 +411,7 @@
         var sc = SIT[pior] || SIT.nd;
         o += '<button type="button" class="pe-card" style="border-top-color:' + sc[0] + '" data-on-click="Mapa.oeAbrir(' + ob.obj.oe_id + ')" title="Abrir o desdobramento deste objetivo">' +
           '<span class="pe-card-oe">OE ' + h(ob.num) + '</span><span class="pe-card-nome">' + h(ob.obj.nome) + '</span>' +
-          '<span class="pe-card-n"><b>' + cE + '</b> estratégia(s) · <b>' + cA + '</b> ação(ões) · <b>' + cI + '</b> iniciativa(s) · <b>' + cP + '</b> processo(s) impactado(s)</span>' +
+          '<span class="pe-card-n"><b>' + cA + '</b> ação(ões) · <b>' + cI + '</b> iniciativa(s) · <b>' + cP + '</b> processo(s) impactado(s)</span>' +
           '<span class="pe-card-sit">' + selo(sc[2], sc) + '</span></button>';
       });
       o += '</div>';
@@ -399,38 +419,32 @@
     o += '</div>';
     D.forEach(function (g) {
       g.objetivos.forEach(function (ob) {
-        o += '<div class="pe-oe-painel" id="pe-oe-' + ob.obj.oe_id + '" style="display:none"><div class="no-print mb-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.oeFechar()"><i class="bi bi-arrow-left"></i> Voltar aos objetivos</button></div><div class="table-responsive pe-bloco"><table class="pe-tab pe-tab-ve"><thead><tr class="pe-oee"><th colspan="5"><span class="pe-oee-t">OE ' + h(ob.num) + ' - ' + h(String(ob.obj.nome).toUpperCase()) + '</span></th></tr>' +
-          '<tr class="pe-cab"><th style="width:15%"><span class="pe-ct">Estratégia</span>' + bIc('+', 'Nova estratégia em OE ' + ob.num, 'Mapa.est(' + m.id + ',' + ob.obj.oe_id + ',0)') + '</th><th style="width:21%"><span class="pe-ct">Ação Estratégica</span>' + bIc('+', 'Nova ação estratégica em OE ' + ob.num, 'Mapa.acao(' + m.id + ',' + ob.obj.oe_id + ',0,0)') + '</th><th><span class="pe-ct">Iniciativa Estratégica</span>' + bIc('+', 'Nova iniciativa estratégica em OE ' + ob.num, 'Mapa.ini(' + m.id + ',0,0,' + ob.obj.oe_id + ')') + '</th><th style="width:12%"><span class="pe-ct">Período de Execução</span>' + bIc('+', 'Informar a previsão de início e de fim de uma iniciativa de OE ' + ob.num, 'Mapa.per(' + m.id + ',0,' + ob.obj.oe_id + ')') + '</th><th style="width:22%"><span class="pe-ct">Processos impactados</span> ' + bIc('+', 'Indicar processos impactados em OE ' + ob.num, 'Mapa.procIni(0,' + ob.obj.oe_id + ',' + m.id + ')') + '</th></tr></thead><tbody>';
-        if (!ob.grupos.length) o += '<tr><td colspan="5" class="met-vazio">Nenhuma estratégia — use o “+” da coluna Estratégia para iniciar o desdobramento.</td></tr>';
-        ob.grupos.forEach(function (gr, gi) {
-          var nEst = gr.blocos.reduce(function (s2, b) { return s2 + b.linhas.length; }, 0) || 1, codE = gr.est ? (gr.est.codigo || (ob.num + '.' + (gi + 1))) : '';
-          var celE = '<td class="pe-est" rowspan="' + nEst + '">' + (gr.est ? codTxt(codE) + '<div>' + h(gr.est.nome) + '</div><div class="pe-bt">' + bIc('e', 'Editar, mover ou excluir a estratégia', 'Mapa.est(' + m.id + ',' + ob.obj.oe_id + ',' + gr.est.id + ')') + '</div>' : '<span class="met-vazio">(sem estratégia)</span><div class="pe-bt">' + '</div>') + '</td>';
-          if (!gr.blocos.length) { o += '<tr>' + celE + '<td colspan="4" class="met-vazio">Nenhuma ação estratégica — use o “+” da coluna Ação Estratégica.</td></tr>'; return; }
-          var primeiroE = true;
-          gr.blocos.forEach(function (b) {
-            b.linhas.forEach(function (l, i) {
-              o += '<tr>' + (primeiroE ? celE : '');
-              primeiroE = false;
-              if (i === 0) {
-                o += '<td class="pe-acao" rowspan="' + b.linhas.length + '">' + (b.acao ? codTxt(b.acao.codigo) + '<div>' + h(b.acao.nome) + '</div><div class="pe-bt">' + bIc('e', 'Editar, mover ou excluir a ação', 'Mapa.acao(' + m.id + ',' + ob.obj.oe_id + ',' + b.acao.id + ')') + '</div>' : '<span class="met-vazio">(sem ação)</span>') + '</td>';
-              }
-              var c = SIT[l.res ? l.res.sit : 'nd'];
-              o += '<td>';
-              if (l.ini) {
-                o += codTxt(l.ini.codigo) + h(l.ini.nome) + ' ' + bIc('e', 'Editar, mover ou excluir a iniciativa', 'Mapa.ini(' + m.id + ',' + b.acao.id + ',' + l.ini.id + ')');
-              } else if (l.vazia) o += '<span class="met-vazio">Nenhuma iniciativa — use o “+” da coluna Iniciativa Estratégica.</span>';
-              else o += '<span class="met-vazio">' + h(l.rotulo || '') + '</span>';
-              o += '</td>';
-              o += '<td class="pe-per">' + (l.ini ? (perTxt(l.ini) ? perTxt(l.ini) + ' ' : '<span class="met-vazio">—</span> ') + bIc('e', 'Informar ou editar a previsão de início e fim', 'Mapa.per(' + m.id + ',' + l.ini.id + ',' + ob.obj.oe_id + ')') : '<span class="met-vazio">—</span>') + '</td>';
-              o += '<td>';
-              if (!l.projs.length) o += '<span class="met-vazio">' + (l.ini ? 'Nenhum processo impactado' : '—') + '</span>';
-              l.projs.forEach(function (p) {
-                o += '<div class="met-ini"><a href="#/folha?id=' + p.id + '"><i class="bi bi-diagram-3"></i> ' + h(p.nome) + '</a>' +
-                  (p.status ? '<small class="text-muted" style="margin-left:6px">' + h(p.status) + '</small>' : '') + '</div>';
-              });
-              if (l.ini) o += bIc(l.projs.length ? 'e' : '+', l.projs.length ? 'Alterar ou remover os processos impactados' : 'Indicar os processos impactados por esta iniciativa', 'Mapa.procIni(' + l.ini.id + ')');
-              o += '</td></tr>';
+        o += '<div class="pe-oe-painel" id="pe-oe-' + ob.obj.oe_id + '" style="display:none"><div class="no-print mb-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.oeFechar()"><i class="bi bi-arrow-left"></i> Voltar aos objetivos</button></div><div class="table-responsive pe-bloco"><table class="pe-tab pe-tab-ve"><thead><tr class="pe-oee"><th colspan="4"><span class="pe-oee-t">OE ' + h(ob.num) + ' - ' + h(String(ob.obj.nome).toUpperCase()) + '</span></th></tr>' +
+          '<tr class="pe-cab"><th style="width:25%"><span class="pe-ct">Ação Estratégica</span>' + bIc('+', 'Nova ação estratégica em OE ' + ob.num, 'Mapa.acao(' + m.id + ',' + ob.obj.oe_id + ',0,0)') + '</th><th><span class="pe-ct">Iniciativa Estratégica</span>' + bIc('+', 'Nova iniciativa estratégica em OE ' + ob.num, 'Mapa.ini(' + m.id + ',0,0,' + ob.obj.oe_id + ')') + '</th><th style="width:14%"><span class="pe-ct">Período de Execução</span>' + bIc('+', 'Informar a previsão de início e de fim de uma iniciativa de OE ' + ob.num, 'Mapa.per(' + m.id + ',0,' + ob.obj.oe_id + ')') + '</th><th style="width:28%"><span class="pe-ct">Processos impactados</span> ' + bIc('+', 'Indicar processos impactados em OE ' + ob.num, 'Mapa.procIni(0,' + ob.obj.oe_id + ',' + m.id + ')') + '</th></tr></thead><tbody>';
+        var todosBlocos = [];
+        ob.grupos.forEach(function (gr) { gr.blocos.forEach(function (b) { todosBlocos.push(b); }); });
+        if (!todosBlocos.length) o += '<tr><td colspan="4" class="met-vazio">Nenhuma ação estratégica — use o “+” da coluna Ação Estratégica para iniciar o desdobramento.</td></tr>';
+        todosBlocos.forEach(function (b) {
+          b.linhas.forEach(function (l, i) {
+            o += '<tr>';
+            if (i === 0) {
+              o += '<td class="pe-acao" rowspan="' + b.linhas.length + '">' + (b.acao ? codTxt(b.acao.codigo) + '<div>' + h(b.acao.nome) + '</div><div class="pe-bt">' + bIc('e', 'Editar, mover ou excluir a ação', 'Mapa.acao(' + m.id + ',' + ob.obj.oe_id + ',' + b.acao.id + ')') + '</div>' : '<span class="met-vazio">(sem ação)</span>') + '</td>';
+            }
+            o += '<td>';
+            if (l.ini) {
+              o += codTxt(l.ini.codigo) + h(l.ini.nome) + ' ' + bIc('e', 'Editar, mover ou excluir a iniciativa', 'Mapa.ini(' + m.id + ',' + (b.acao ? b.acao.id : 0) + ',' + l.ini.id + ')');
+            } else if (l.vazia) o += '<span class="met-vazio">Nenhuma iniciativa — use o “+” da coluna Iniciativa Estratégica.</span>';
+            else o += '<span class="met-vazio">' + h(l.rotulo || '') + '</span>';
+            o += '</td>';
+            o += '<td class="pe-per">' + (l.ini ? (perTxt(l.ini) ? perTxt(l.ini) + ' ' : '<span class="met-vazio">—</span> ') + bIc('e', 'Informar ou editar a previsão de início e fim', 'Mapa.per(' + m.id + ',' + l.ini.id + ',' + ob.obj.oe_id + ')') : '<span class="met-vazio">—</span>') + '</td>';
+            o += '<td>';
+            if (!l.projs.length) o += '<span class="met-vazio">' + (l.ini ? 'Nenhum processo impactado' : '—') + '</span>';
+            l.projs.forEach(function (p) {
+              o += '<div class="met-ini"><a href="#/folha?id=' + p.id + '"><i class="bi bi-diagram-3"></i> ' + h(p.nome) + '</a>' +
+                (p.status ? '<small class="text-muted" style="margin-left:6px">' + h(p.status) + '</small>' : '') + '</div>';
             });
+            if (l.ini) o += bIc(l.projs.length ? 'e' : '+', l.projs.length ? 'Alterar ou remover os processos impactados' : 'Indicar os processos impactados por esta iniciativa', 'Mapa.procIni(' + l.ini.id + ')');
+            o += '</td></tr>';
           });
         });
         o += '</tbody></table></div></div>';
@@ -569,6 +583,7 @@
       '<p class="ajuda mt-2 mb-0">Informe as datas no formato <b>dd/mm/aaaa</b>. Se informar só o ano (ex.: 2024), será gravado como 01/01/2024.</p>',
       function (d) {
         var nome = v(d, '#cn').trim(); if (!nome) throw new Error('Informe o nome do ciclo.');
+        var novoId = id || 0;
         ensureCiclosSchema();
         var cod = v(d, '#cc').trim();
         var ini = normDataCiclo(v(d, '#ci'));
@@ -611,9 +626,13 @@
             if (!fields.length) throw new Error('Tabela de ciclos sem colunas reconhecidas.');
             /* sql-seguro: fields contém apenas nomes de coluna literais vindos de put() com cadeias fixas; valores vão em parâmetros (?) */
             DB.run('INSERT INTO ciclos_estrategicos (' + fields.join(',') + ') VALUES (' + fields.map(function () { return '?'; }).join(',') + ')', params);
+            try { novoId = DB.one('SELECT last_insert_rowid() AS id').id; } catch (eId) { novoId = 0; }
           }
         });
-        VOLTA_T(mid);
+        if (w.__cenarioVolta != null) {
+          var midC = w.__cenarioVolta; w.__cenarioVolta = null;
+          Nav.ir('#/estrategia-cenario?mapa=' + midC + (novoId ? '&ciclo=' + novoId : ''));
+        } else VOLTA_T(mid);
       }, id ? 'Salvar' : 'Adicionar');
   }
 
@@ -732,38 +751,35 @@
   }
   /** Formulário de ação (oe = objetivo estratégico; id = 0 para nova; est = estratégia sugerida). */
   function formAcao(mid, oe, id, est) {
-    var a = id ? DB.one('SELECT * FROM acoes_estrategicas WHERE id = ?', [id]) : { codigo: '', nome: '', descricao: '', periodo: '', estrategia_id: est || null }, ob = DB.one('SELECT codigo, nome FROM objetivos_estrategicos WHERE id = ?', [oe]) || {};
-    var ests = q1('SELECT id, codigo, nome FROM estrategias_oe WHERE objetivo_id = ? ORDER BY ordem, id', [oe]);
-    function codigoSug(eid) {
-      var es = ests.filter(function (x) { return +x.id === +eid; })[0], n = DB.one('SELECT COUNT(*) AS n FROM acoes_estrategicas WHERE objetivo_id = ? AND ' + (es ? 'estrategia_id = ' + (+es.id) : '(estrategia_id IS NULL OR estrategia_id = 0)'), [oe]).n + 1;
-      return es && es.codigo ? es.codigo + '.' + n : 'AE-' + (ob.codigo ? String(ob.codigo).replace(/^OE-?/i, '') + '.' : '') + n;
+    var a = id ? DB.one('SELECT * FROM acoes_estrategicas WHERE id = ?', [id]) : { codigo: '', nome: '', descricao: '', periodo: '', estrategia_id: null }, ob = DB.one('SELECT codigo, nome FROM objetivos_estrategicos WHERE id = ?', [oe]) || {};
+    function codigoSug() {
+      var n = (DB.one('SELECT COUNT(*) AS n FROM acoes_estrategicas WHERE objetivo_id = ?', [oe]) || {}).n + 1;
+      return 'AE-' + (ob.codigo ? String(ob.codigo).replace(/^OE-?/i, '') + '.' : '') + n;
     }
-    if (!id) a.codigo = codigoSug(a.estrategia_id);
+    if (!id) a.codigo = codigoSug();
     var dlg = Mdl(id ? 'Editar ação estratégica' : 'Nova ação estratégica',
       '<p class="small text-muted mb-2">Objetivo: <b>' + h((ob.codigo ? ob.codigo + ' — ' : '') + (ob.nome || '')) + '</b></p>' +
-      '<div class="mb-2"><label class="form-label">Estratégia</label><select class="form-select" id="ae">' + '<option value="0">(sem estratégia)</option>' + ests.map(function (x) { return '<option value="' + h(x.id) + '"' + (+x.id === +a.estrategia_id ? ' selected' : '') + '>' + h((x.codigo ? x.codigo + ' — ' : '') + x.nome) + '</option>'; }).join('') + '</select></div>' +
       '<div class="mb-2"><label class="form-label">Ação estratégica *</label><textarea class="form-control" id="an" rows="2"></textarea></div>' +
       '<div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Código</label><input class="form-control" id="ac" maxlength="20" value="' + h(a.codigo || '') + '"></div>' +
       '<div class="col-6"></div></div>' +
       '<div class="mb-0"><label class="form-label">Descrição (opcional)</label><textarea class="form-control" id="ad" rows="2">' + h(a.descricao || '') + '</textarea></div>',
       function (d) {
         var nome = v(d, '#an').trim(); if (!nome) throw new Error('Informe a ação estratégica.');
-        var eid = +v(d, '#ae') || null;
         DB.tx(function () {
-          if (id) DB.run('UPDATE acoes_estrategicas SET codigo=?, nome=?, descricao=?, periodo=?, estrategia_id=? WHERE id=?', [v(d, '#ac').trim(), nome, v(d, '#ad').trim(), a.periodo || '', eid, id]);
+          if (id) DB.run('UPDATE acoes_estrategicas SET codigo=?, nome=?, descricao=?, periodo=?, estrategia_id=NULL WHERE id=?', [v(d, '#ac').trim(), nome, v(d, '#ad').trim(), a.periodo || '', id]);
           else {
             var ordA = (DB.one('SELECT COALESCE(MAX(ordem),0)+1 AS n FROM acoes_estrategicas WHERE objetivo_id=?', [oe]) || {}).n || 1;
-            DB.run('INSERT INTO acoes_estrategicas (objetivo_id,codigo,nome,descricao,periodo,estrategia_id,ordem,status) VALUES (?,?,?,?,?,?,?,?)', [oe, v(d, '#ac').trim(), nome, v(d, '#ad').trim(), '', eid, ordA, 'ativo']);
+            DB.run('INSERT INTO acoes_estrategicas (objetivo_id,codigo,nome,descricao,periodo,estrategia_id,ordem,status) VALUES (?,?,?,?,?,NULL,?,?)', [oe, v(d, '#ac').trim(), nome, v(d, '#ad').trim(), '', ordA, 'ativo']);
           }
         });
         VOLTA_T(mid);
       }, id ? 'Salvar' : 'Adicionar');
     setTimeout(function () { var t = document.querySelector('.modal.show #an'); if (t) { t.value = a.nome || ''; t.focus(); } }, 30);
-    if (!id) { dlg.querySelector('#ae').addEventListener('change', function () { dlg.querySelector('#ac').value = codigoSug(this.value); }); return; }
+    if (!id) return;
     extra(dlg, BT_MV, {
       '[data-mv]': function (b) {
-        var todas = q1('SELECT id, estrategia_id FROM acoes_estrategicas WHERE objetivo_id = ? ORDER BY ordem, id', [oe]);
-        fecha(dlg); DB.tx(function () { ordemMover('acoes_estrategicas', todas, id, +b.getAttribute('data-mv'), todas.filter(function (x) { return (+x.estrategia_id || 0) === (+a.estrategia_id || 0); })); }); VOLTA_T(mid);
+        var todas = q1('SELECT id FROM acoes_estrategicas WHERE objetivo_id = ? ORDER BY ordem, id', [oe]);
+        fecha(dlg); DB.tx(function () { ordemMover('acoes_estrategicas', todas, id, +b.getAttribute('data-mv')); }); VOLTA_T(mid);
       },
       '[data-x]': function () { fecha(dlg); excluirAcao(mid, id); } });
   }
@@ -977,6 +993,187 @@
   w.Mapa.tabelaPdf = tabelaPdf;
   w.Mapa.tabela = function (mid) { Nav.ir('#/estrategia-tabela?mapa=' + mid); };
 
+
+  // ---------- Análise de cenário ----------
+  var QUADS = [
+    { k: 'forcas', t: 'Forças (ambiente interno)', cor: '#146c43', bg: '#e7f6ec', icon: 'bi-shield-check' },
+    { k: 'fraquezas', t: 'Fraquezas (ambiente interno)', cor: '#b42318', bg: '#fdecea', icon: 'bi-shield-x' },
+    { k: 'oportunidades', t: 'Oportunidades (ambiente externo)', cor: '#0a6fc2', bg: '#e8f4fc', icon: 'bi-graph-up-arrow' },
+    { k: 'ameacas', t: 'Ameaças (ambiente externo)', cor: '#a15c00', bg: '#fff6e0', icon: 'bi-exclamation-triangle' }
+  ];
+  function cicloCenario(cid) {
+    if (!cid) return { id: 0, nome: '', missao: '', visao: '', inicio: '', fim: '' };
+    return DB.one('SELECT * FROM ciclos_estrategicos WHERE id = ?', [cid]) || { id: cid, nome: '', missao: '', visao: '', inicio: '', fim: '' };
+  }
+  function swotDoCiclo(mid, cid) {
+    var rows = [];
+    try {
+      if (cid) rows = DB.all('SELECT * FROM me_swot WHERE mapa_id = ? AND ciclo_id = ? ORDER BY ordem, id', [mid, cid]) || [];
+    } catch (e) { rows = []; }
+    var by = {};
+    QUADS.forEach(function (q) { by[q.k] = []; });
+    rows.forEach(function (r) { if (by[r.quadrante]) by[r.quadrante].push(r); });
+    return by;
+  }
+  function htmlCenario(q) {
+    var m = mapaAtual(q);
+    if (!m) return '<div class="pagina"><div class="cartao"><div class="vazio">Nenhum planejamento estratégico criado.</div></div></div>';
+    var ciclos = DB.all('SELECT * FROM ciclos_estrategicos WHERE mapa_id = ? OR mapa_id = 0 ORDER BY ordem, id', [m.id]) || [];
+    var cid = parseInt(q && q.ciclo, 10) || 0;
+    if (!cid && ciclos.length) {
+      /* mantém seleção se só houver um ciclo */
+    }
+    var cic = cicloCenario(cid);
+    var sw = swotDoCiclo(m.id, cid);
+    var temCiclo = !!cid;
+    var o = '<div class="pagina cva-host">' + (window.RelCfg ? '<div class="rc-so-print">' + RelCfg.cabecalhoHtml() + '</div>' : '') +
+      '<div class="d-flex flex-wrap align-items-center mb-2 no-print"><h1 class="h4 mb-0 me-auto"><i class="bi bi-binoculars"></i> Análise de cenário</h1>' +
+      (temCiclo ? '<button class="btn btn-sm btn-outline-danger" style="margin-right:6px" data-on-click="Mapa.cenarioPdf(' + m.id + ',' + cid + ')"><i class="bi bi-filetype-pdf"></i> PDF</button>' : '') +
+      '</div>' +
+      abasPlanejamento(m.id, 'cenario') +
+      '<div class="cartao mb-3"><h2><span class="me-auto"><i class="bi bi-diagram-2"></i> ' + h(m.nome) + '</span></h2><div class="corpo">' +
+      '<p class="ajuda no-print">Selecione ou cadastre um <b>ciclo estratégico</b>. Missão, visão e SWOT ficam vinculadas ao ciclo escolhido. Ao criar um ciclo novo, os campos começam vazios; ao voltar a um ciclo anterior, os dados dele reaparecem.</p>' +
+      '<div class="row g-3 align-items-end">' +
+      '<div class="col-md-6"><label class="form-label">Ciclo estratégico</label><select class="form-select" id="cen_ciclo" data-on-change="Mapa.cenarioCiclo(' + m.id + ',this.value)">' +
+      '<option value="0"' + (!cid ? ' selected' : '') + '>— selecione ou cadastre um ciclo —</option>' + ciclos.map(function (c) {
+        var di = c.inicio || c.data_inicio || '', df = c.fim || c.data_fim || '';
+        return '<option value="' + h(c.id) + '"' + (+c.id === cid ? ' selected' : '') + '>' + h(c.nome || ('Ciclo ' + c.id)) + (di || df ? ' (' + h(di + (di && df ? ' a ' : '') + df) + ')' : '') + '</option>';
+      }).join('') + '</select></div>' +
+      '<div class="col-md-6"><button type="button" class="btn btn-sm btn-outline-success" data-on-click="Mapa.cicloCenarioNovo(' + m.id + ')"><i class="bi bi-plus-lg"></i> Novo ciclo</button>' +
+      (temCiclo ? ' <button type="button" class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.cicloCenarioEditar(' + m.id + ',' + cid + ')"><i class="bi bi-pencil"></i> Editar ciclo</button>' : '') +
+      '</div></div>';
+    if (!temCiclo) {
+      o += '<div class="alert alert-light border mt-3 mb-0">Selecione um ciclo estratégico acima (ou cadastre um novo) para preencher missão, visão e a análise SWOT.</div>';
+    } else {
+      o += '<div class="row g-3 mt-1">' +
+        '<div class="col-md-6"><label class="form-label">Missão</label><textarea class="form-control" id="cen_missao" rows="4" placeholder="Razão de ser da organização neste ciclo…">' + h(cic.missao || '') + '</textarea></div>' +
+        '<div class="col-md-6"><label class="form-label">Visão</label><textarea class="form-control" id="cen_visao" rows="4" placeholder="Onde a organização quer chegar neste ciclo…">' + h(cic.visao || '') + '</textarea></div>' +
+        '</div><div class="mt-3 no-print"><button type="button" class="btn btn-primary" data-on-click="Mapa.cenarioSalvar(' + m.id + ',' + cid + ')"><i class="bi bi-check-lg"></i> Salvar missão e visão</button></div>';
+    }
+    o += '</div></div>';
+    if (temCiclo) {
+      o += '<div class="cartao"><h2><span class="me-auto"><i class="bi bi-grid-3x3-gap"></i> Análise SWOT — ' + h(cic.nome || ('Ciclo ' + cid)) + '</span></h2><div class="corpo">' +
+        '<p class="ajuda no-print">Registre forças e fraquezas (internas) e oportunidades e ameaças (externas) deste ciclo. Use o “+” em cada quadrante.</p><div class="row g-3">';
+      QUADS.forEach(function (qd) {
+        var itens = sw[qd.k] || [];
+        o += '<div class="col-md-6"><div class="border rounded p-3 h-100" style="border-color:' + qd.cor + '!important;background:' + qd.bg + '">' +
+          '<div class="d-flex align-items-center mb-2"><i class="bi ' + qd.icon + ' me-2" style="color:' + qd.cor + '"></i><strong style="color:' + qd.cor + '">' + h(qd.t) + '</strong>' +
+          '<button type="button" class="btn btn-sm btn-outline-secondary ms-auto no-print" data-on-click="Mapa.swotItem(' + m.id + ',' + cid + ',\'' + qd.k + '\',0)" title="Adicionar"><i class="bi bi-plus-lg"></i></button></div>';
+        if (!itens.length) o += '<p class="met-vazio mb-0">Nenhum item cadastrado neste ciclo.</p>';
+        else itens.forEach(function (it) {
+          o += '<div class="d-flex align-items-start mb-2 p-2 bg-white rounded border"><div class="me-auto small">' + h(it.texto) + '</div>' +
+            '<button type="button" class="btn btn-sm btn-outline-primary no-print" data-on-click="Mapa.swotItem(' + m.id + ',' + cid + ',\'' + qd.k + '\',' + it.id + ')"><i class="bi bi-pencil"></i></button></div>';
+        });
+        o += '</div></div>';
+      });
+      o += '</div></div></div>';
+    }
+    o += '</div>';
+    return o;
+  }
+  w.Mapa.cenario = function (mid) { Nav.ir('#/estrategia-cenario?mapa=' + (mid || '')); };
+  w.Mapa.cenarioCiclo = function (mid, cid) {
+    cid = parseInt(cid, 10) || 0;
+    Nav.ir('#/estrategia-cenario?mapa=' + mid + (cid ? '&ciclo=' + cid : ''));
+  };
+  w.Mapa.cicloCenarioEditar = function (mid, cid) {
+    w.__cenarioVolta = mid;
+    formCiclo(mid, cid);
+  };
+  w.Mapa.cicloCenarioNovo = function (mid) {
+    /* após salvar o ciclo, o formCiclo volta para a tabela; interceptamos com VOLTA custom */
+    var prev = w.__cenarioVolta;
+    w.__cenarioVolta = mid;
+    formCiclo(mid, 0);
+  };
+  w.Mapa.cenarioSalvar = function (mid, cid) {
+    cid = parseInt(cid, 10) || 0;
+    if (!cid) return alert('Selecione um ciclo estratégico.');
+    var miss = (document.getElementById('cen_missao') || {}).value || '';
+    var vis = (document.getElementById('cen_visao') || {}).value || '';
+    DB.tx(function () {
+      try {
+        var cols = DB.all('PRAGMA table_info(ciclos_estrategicos)').map(function (c) { return c.name; });
+        if (cols.indexOf('missao') < 0) DB.db.run("ALTER TABLE ciclos_estrategicos ADD COLUMN missao TEXT DEFAULT ''");
+        if (cols.indexOf('visao') < 0) DB.db.run("ALTER TABLE ciclos_estrategicos ADD COLUMN visao TEXT DEFAULT ''");
+      } catch (e) {}
+      DB.run('UPDATE ciclos_estrategicos SET missao=?, visao=? WHERE id=?', [miss.trim(), vis.trim(), cid]);
+    });
+    DB.persistir();
+    alert('Missão e visão do ciclo salvas.');
+  };
+  w.Mapa.swotItem = function (mid, cid, quad, id) {
+    cid = parseInt(cid, 10) || 0;
+    if (!cid) return alert('Selecione um ciclo estratégico antes de cadastrar itens da SWOT.');
+    var it = id ? DB.one('SELECT * FROM me_swot WHERE id=?', [id]) : { texto: '' };
+    var tit = (QUADS.filter(function (q) { return q.k === quad; })[0] || {}).t || quad;
+    var dlg = Mdl(id ? 'Editar item — ' + tit : 'Novo item — ' + tit,
+      '<label class="form-label">Descrição *</label><textarea class="form-control" id="sw_txt" rows="4" placeholder="Descreva o fator…">' + h(it.texto || '') + '</textarea>',
+      function (d) {
+        var t = v(d, '#sw_txt').trim(); if (!t) throw new Error('Informe a descrição.');
+        DB.tx(function () {
+          if (id) DB.run('UPDATE me_swot SET texto=? WHERE id=?', [t, id]);
+          else DB.run('INSERT INTO me_swot (mapa_id,ciclo_id,quadrante,texto,ordem) VALUES (?,?,?,?,(SELECT COALESCE(MAX(ordem),0)+1 FROM me_swot WHERE mapa_id=? AND ciclo_id=? AND quadrante=?))', [mid, cid, quad, t, mid, cid, quad]);
+        });
+        Nav.ir('#/estrategia-cenario?mapa=' + mid + '&ciclo=' + cid);
+      }, id ? 'Salvar' : 'Adicionar');
+    if (id) {
+      extra(dlg, '<button type="button" class="btn btn-sm btn-outline-danger ms-auto" data-x><i class="bi bi-trash"></i> Excluir</button>', {
+        '[data-x]': function () {
+          if (!confirm('Excluir este item?')) return;
+          fecha(dlg); DB.tx(function () { DB.run('DELETE FROM me_swot WHERE id=?', [id]); });
+          Nav.ir('#/estrategia-cenario?mapa=' + mid + '&ciclo=' + cid);
+        }
+      });
+    }
+  };
+  w.Mapa.cenarioPdf = function (mid, cid) {
+    if (!w.jspdf || !w.jspdf.jsPDF) return alert('Biblioteca PDF não disponível. Recarregue o aplicativo.');
+    cid = parseInt(cid, 10) || 0;
+    var m = DB.one('SELECT * FROM me_mapas WHERE id=?', [mid]) || { nome: '' };
+    var cic = cicloCenario(cid);
+    if (!cid) return alert('Selecione um ciclo estratégico.');
+    var sw = swotDoCiclo(mid, cid);
+    var doc = new w.jspdf.jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait' });
+    var M = 40, PW = doc.internal.pageSize.getWidth(), y = M, LH = 14;
+    var T = function (s) { return String(s || '').replace(/[^\x20-\x7E\u00C0-\u024F]/g, ''); };
+    function f(est, tam, c) { doc.setFont('helvetica', est); doc.setFontSize(tam); c = c || [30, 41, 59]; doc.setTextColor(c[0], c[1], c[2]); }
+    function quebra(txt, maxW) { return doc.splitTextToSize(T(txt || '—'), maxW); }
+    if (w.RelCfg && w.RelCfg.pdfCabLivre) y = w.RelCfg.pdfCabLivre(doc, y, M, PW - M, 'helvetica', T);
+    f('bold', 16, [11, 36, 71]); doc.text(T('Análise de cenário'), M, y); y += 20;
+    f('normal', 10, [100, 116, 139]); doc.text(T(m.nome + '  ·  ' + (cic.nome || ('Ciclo ' + cid))), M, y); y += 14;
+    var di = cic.inicio || cic.data_inicio || '', df = cic.fim || cic.data_fim || '';
+    if (di || df) { doc.text(T('Período: ' + di + (di && df ? ' a ' : '') + df), M, y); y += 14; }
+    doc.text(T('Emitido em ' + (E.dataBr ? E.dataBr(E.hoje()) : new Date().toLocaleDateString('pt-BR'))), M, y); y += 22;
+    function bloco(titulo, texto) {
+      f('bold', 12, [11, 36, 71]); doc.text(T(titulo), M, y); y += 16;
+      f('normal', 10, [30, 41, 59]);
+      var lines = quebra(texto || '—', PW - 2 * M);
+      lines.forEach(function (ln) {
+        if (y > doc.internal.pageSize.getHeight() - 50) { doc.addPage(); y = M; }
+        doc.text(ln, M, y); y += LH;
+      });
+      y += 10;
+    }
+    bloco('Missão', cic.missao);
+    bloco('Visão', cic.visao);
+    QUADS.forEach(function (qd) {
+      var itens = (sw[qd.k] || []).map(function (it) { return '• ' + (it.texto || ''); }).join('\n');
+      bloco(qd.t, itens || '—');
+    });
+    doc.save('analise-cenario-' + (cic.nome || cid).toString().replace(/\s+/g, '-').toLowerCase() + '.pdf');
+  };
+
+  function abasPlanejamento(mid, abaAtiva) {
+    mid = mid || '';
+    var q = mid ? ('?mapa=' + mid) : '';
+    return '<ul class="nav nav-tabs no-print mb-3" id="peMainTabs">' +
+      '<li class="nav-item"><a class="nav-link' + (abaAtiva === 'cenario' ? ' active' : '') + '" href="#/estrategia-cenario' + q + '"><i class="bi bi-binoculars"></i> Análise de cenário</a></li>' +
+      '<li class="nav-item"><a class="nav-link' + (abaAtiva === 'mapa' ? ' active' : '') + '" href="#/estrategia' + q + '"><i class="bi bi-image"></i> Mapa estratégico</a></li>' +
+      '<li class="nav-item"><a class="nav-link' + (abaAtiva === 'desdob' ? ' active' : '') + '" href="#/estrategia-tabela' + q + '"><i class="bi bi-table"></i> Desdobramento estratégico</a></li>' +
+      '</ul>';
+  }
+
   // ---------- tela ----------
   function html(q) {
     limpar();
@@ -985,11 +1182,13 @@
     var o = '<div class="pagina cva-host">' + (window.RelCfg ? '<div class="rc-so-print">' + RelCfg.cabecalhoHtml() + '</div>' : '') + '<div class="d-flex flex-wrap align-items-center mb-2"><h1 class="h4 mb-0 me-auto"><i class="bi bi-diagram-2"></i> Planejamento Estratégico (BSC)</h1>' +
       '<select class="form-select form-select-sm" style="width:260px;margin-right:6px" data-on-change="Nav.ir(\'#/estrategia?mapa=\'+this.value)">' + todos.map(function (x) { return '<option value="' + h(x.id) + '"' + (x.id === m.id ? ' selected' : '') + '>' + h(x.nome) + '</option>'; }).join('') + '</select>' +
       '<button class="btn btn-outline-secondary btn-sm" style="margin-right:6px" data-on-click="Mapa.dados(' + m.id + ')"><i class="bi bi-pencil"></i> Mapa</button><button class="btn btn-success btn-sm" data-on-click="Mapa.novo()"><i class="bi bi-plus-lg"></i> Novo mapa</button></div>';
-    o += '<div class="cartao"><h2><span class="me-auto"><i class="bi bi-image"></i> Planejamento estratégico — edite direto na imagem</span><span class="no-print"><button class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.svg(' + m.id + ',\'png\')"><i class="bi bi-filetype-png"></i> PNG</button> <button class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.svg(' + m.id + ',\'svg\')"><i class="bi bi-filetype-svg"></i> SVG</button> <button class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.imprimir()"><i class="bi bi-printer"></i> Imprimir</button> <button class="btn btn-sm btn-outline-primary" data-on-click="Mapa.tabela(' + m.id + ')" title="Estratégias, ações, iniciativas e processos impactados de cada objetivo"><i class="bi bi-table"></i> Desdobramento estratégico</button></span></h2><div class="corpo cva-img mapa-img"><div class="ajuda no-print" style="margin-bottom:6px">Use <b>+</b> para incluir objetivos, o ícone tracejado para criar um <b>tema</b> (agrupador) e o <b>lápis</b> para renomear, mover ou excluir perspectivas, temas, objetivos. Os ícones não saem na imagem exportada.</div>' + svgMapa(m, true) + '</div></div>';
+    o += abasPlanejamento(m.id, 'mapa');
+    o += '<div class="cartao"><h2><span class="me-auto"><i class="bi bi-image"></i> Planejamento estratégico — edite direto na imagem</span><span class="no-print"><button class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.svg(' + m.id + ',\'png\')"><i class="bi bi-filetype-png"></i> PNG</button> <button class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.svg(' + m.id + ',\'svg\')"><i class="bi bi-filetype-svg"></i> SVG</button> <button class="btn btn-sm btn-outline-secondary" data-on-click="Mapa.imprimir()"><i class="bi bi-printer"></i> Imprimir</button></span></h2><div class="corpo cva-img mapa-img"><div class="ajuda no-print" style="margin-bottom:6px">Use <b>+</b> para incluir objetivos, o ícone tracejado para criar um <b>tema</b> (agrupador) e o <b>lápis</b> para renomear, mover ou excluir perspectivas, temas, objetivos. Os ícones não saem na imagem exportada.</div>' + svgMapa(m, true) + '</div></div>';
     var fora = DB.all("SELECT * FROM objetivos_estrategicos WHERE status = 'ativo' AND id NOT IN (SELECT oe_id FROM me_objetivos) ORDER BY codigo"), ps = persps(m.id);
     if (fora.length && ps.length) o += '<div class="cartao"><h2><i class="bi bi-bullseye"></i> Objetivos do Valor Estratégico ainda fora do mapa</h2><div class="corpo">' + fora.map(function (x) { return '<div class="cva-item"><div class="me-auto"><b>' + h(x.codigo) + '</b> — ' + h(x.nome) + '</div><button class="btn btn-sm btn-outline-success" data-on-click="Mapa.obj(' + m.id + ',' + ps[0].id + ',0,0,' + x.id + ')"><i class="bi bi-plus-lg"></i> Incluir no mapa</button></div>'; }).join('') + '</div></div>';
     return o + '</div>';
   }
   Modulos.registrar('/estrategia', { ativo: 'mapa', titulo: 'Planejamento Estratégico', html: html });
   Modulos.registrar('/estrategia-tabela', { ativo: 'mapa', titulo: 'Desdobramento estratégico', html: htmlTabela });
+  Modulos.registrar('/estrategia-cenario', { ativo: 'mapa', titulo: 'Análise de cenário', html: htmlCenario });
 })(window);
